@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎉 Feliz Cumpleaños</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      overflow: hidden;
+      background: linear-gradient(135deg, #ffecd2, #fcb69f);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      color: #333;
+      position: relative;
+      transition: background 1s;
+    }
+    .hidden { display: none; }
+    .game-container, .birthday-message, .cake-container, .final-message {
+      position: absolute;
+      text-align: center;
+      z-index: 20;
+    }
+    #balloon-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 10;
+      pointer-events: auto;
+    }
+    .balloon {
+      position: absolute;
+      bottom: -150px;
+      width: 50px;
+      height: 70px;
+      background: radial-gradient(circle at 30% 30%, #ff7eb3, #ff4e50);
+      border-radius: 50% 50% 45% 45%;
+      cursor: pointer;
+      animation: float 8s ease-in-out infinite, sway 3s ease-in-out infinite;
+    }
+    .balloon::after {
+      content: "";
+      position: absolute;
+      bottom: -40px;
+      left: 50%;
+      width: 2px;
+      height: 40px;
+      background: #444;
+      transform: translateX(-50%);
+    }
+    @keyframes float {
+      0% { bottom: -150px; }
+      100% { bottom: 110%; }
+    }
+    @keyframes sway {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(20px); }
+    }
+    .button {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 30px;
+      background: linear-gradient(45deg, #ff6a00, #ee0979);
+      color: white;
+      font-size: 1.2rem;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      transition: transform 0.2s;
+    }
+    .button:hover { transform: scale(1.05); }
+
+    /* Pastel estilo tres leches con borde visible y sombra interna */
+    .cake {
+      width: 200px;
+      height: 150px;
+      margin: auto;
+      position: relative;
+      cursor: pointer;
+      animation: bounce 1s;
+    }
+    .cake-layer {
+  width: 180px;
+  height: 40px;
+  background: linear-gradient(to bottom, #fffaf0, #ffe7c0, #ffd999);
+  border-radius: 10px;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  box-shadow: 0 4px 6px rgba(0,0,0,0.3), inset 0 2px 4px rgba(0,0,0,0.1);
+  border: 3px solid #d4b06b;
+}
+
+.cake-layer.top {
+  bottom: 70px;
+}
+.cake-layer.middle {
+  bottom: 30px;
+}
+.cake-layer.bottom {
+  bottom: 0;
+}
+
+    .candle {
+      width: 10px;
+      height: 30px;
+      background: #fff176;
+      position: absolute;
+      top: -30px;
+      border-radius: 2px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    .flame {
+      width: 10px;
+      height: 15px;
+      background: radial-gradient(circle, #ffeb3b, #f57f17);
+      border-radius: 50% 50% 50% 50%;
+      position: absolute;
+      top: -15px;
+      left: 50%;
+      transform: translateX(-50%);
+      animation: flicker 0.3s infinite alternate;
+    }
+    @keyframes flicker {
+      0% { transform: translateX(-50%) scale(1); opacity: 1; }
+      100% { transform: translateX(-50%) scale(0.8); opacity: 0.7; }
+    }
+
+    @keyframes bounce {
+      0% { transform: scale(0.5); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .dark {
+      background: #000;
+      color: white;
+    }
+    .confetti, .heart {
+      position: fixed;
+      width: 15px;
+      height: 15px;
+      animation: fall 4s linear forwards;
+    }
+    .confetti {
+      background: #ff4e50;
+    }
+    .heart::before, .heart::after {
+      content: "";
+      position: absolute;
+      width: 15px;
+      height: 15px;
+      background: red;
+      border-radius: 50%;
+    }
+    .heart::before { top: -7px; left: 0; }
+    .heart::after { left: 7px; top: 0; }
+    @keyframes fall {
+      0% { top: -10%; opacity: 1; }
+      100% { top: 110%; opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="balloon-container"></div>
+  <div class="game-container" id="game">
+    <h2>🎈 Hola flaquita de mi vida, reviente 10 globitos <3🎈</h2>
+    <p>Puntaje: <span id="score">0</span>/10</p>
+  </div>
+
+  <div class="birthday-message hidden" id="birthday">
+    <h1>🎉 ¡Bien hecho Mi Amooooorrrr, Feliz Cumpleañoossss! <3 🎂</h1>
+    <button class="button" onclick="showCake()">Pulse aquí para ir a soplar sus velitas</button>
+  </div>
+
+  <div class="cake-container hidden" id="cake">
+    <div class="cake">
+      <div class="cake-layer"></div>
+      <div class="candle">
+        <div class="flame" id="flame"></div>
+      </div>
+    </div>
+    <button class="button">Ahora siii, haga click en el pastel para apagar las velitas 🎂 (No sé por qué el pastel no se veeeeee):</button>
+  </div>
+
+  <div class="final-message hidden" id="final">
+    <h1>💖 ¡Feliz Cumpleaños nuevamente mi amor!, usted sabe que la quiero mucho mucho muchoooo<3,
+        le deseo muchos años más de vida y que en todos esos que le restan por cumplir yo pueda 
+        vivirlos a su laditoooo, espero que pueda lograr todas sus metas, que se cumplan sus anhelos de vida
+        y que siga siendo esa mujercita tan preciosa que tanto admiro y de la cual estoy muy orgulloso, la quiero 
+        tanto mi amor, gracias por llegar a mi vida<3 y espero poder verla por fin el lunes 💖</h1>
+  </div>
+
+  <script>
+    const game = document.getElementById("game");
+    const birthday = document.getElementById("birthday");
+    const cake = document.getElementById("cake");
+    const finalMsg = document.getElementById("final");
+    const scoreEl = document.getElementById("score");
+    const balloonContainer = document.getElementById("balloon-container");
+    const flame = document.getElementById("flame");
+    let score = 0;
+    let gameActive = true;
+
+    function createBalloon() {
+      if(!gameActive) return;
+      const balloon = document.createElement("div");
+      balloon.classList.add("balloon");
+      balloon.style.left = Math.random() * 90 + "%";
+      balloon.style.background = `radial-gradient(circle at 30% 30%, hsl(${Math.random()*360}, 80%, 70%), hsl(${Math.random()*360}, 80%, 50%))`;
+      balloonContainer.appendChild(balloon);
+      balloon.addEventListener("click", () => {
+        if(!gameActive) return;
+        score++;
+        scoreEl.textContent = score;
+        balloon.remove();
+        if (score >= 10) {
+          endGame();
+        }
+      });
+      setTimeout(() => balloon.remove(), 8000);
+    }
+
+    function endGame() {
+      gameActive = false;
+      game.classList.add("hidden");
+      birthday.classList.remove("hidden");
+    }
+
+    setInterval(createBalloon, 1000);
+
+    function showCake() {
+      birthday.classList.add("hidden");
+      cake.classList.remove("hidden");
+    }
+
+    cake.addEventListener("click", () => {
+      document.body.classList.add("dark");
+      flame.style.display = 'none';
+      cake.classList.add("hidden");
+      showFinalMessage();
+    });
+
+    function showFinalMessage() {
+      finalMsg.classList.remove("hidden");
+      launchConfettiHearts();
+    }
+
+    function launchConfettiHearts() {
+      for (let i = 0; i < 50; i++) {
+        const confetti = document.createElement("div");
+        confetti.classList.add("confetti");
+        confetti.style.left = Math.random() * 100 + "%";
+        confetti.style.background = `hsl(${Math.random()*360}, 80%, 60%)`;
+        confetti.style.animationDuration = (2 + Math.random()*3) + "s";
+        document.body.appendChild(confetti);
+        setTimeout(() => confetti.remove(), 4000);
+      }
+      for (let i = 0; i < 20; i++) {
+        const heart = document.createElement("div");
+        heart.classList.add("heart");
+        heart.style.left = Math.random() * 100 + "%";
+        heart.style.top = "-20px";
+        heart.style.animationDuration = (3 + Math.random()*2) + "s";
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 5000);
+      }
+    }
+  </script>
+</body>
+</html> 
